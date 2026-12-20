@@ -1,0 +1,195 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: WarmConnect Serverless Backend
+
+Parameters:
+  DynamoEndpoint:
+    Type: String
+    Default: ""
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        DYNAMODB_ENDPOINT: !Ref DynamoEndpoint
+
+  Api:
+    Cors:
+      AllowOrigin: "'http://localhost:5173'"
+      AllowHeaders: "'Content-Type,Authorization'"
+      AllowMethods: "'GET,POST,PUT,PATCH,DELETE,OPTIONS'"
+
+Resources:
+
+  DonationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/donations.handler
+
+      Events:
+
+        GetDonations:
+          Type: Api
+          Properties:
+            Path: /donations
+            Method: GET
+
+        CreateDonation:
+          Type: Api
+          Properties:
+            Path: /donations
+            Method: POST
+
+  RequestsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/requests.handler
+
+      Events:
+
+        GetRequests:
+          Type: Api
+          Properties:
+            Path: /requests
+            Method: GET
+
+        CreateRequest:
+          Type: Api
+          Properties:
+            Path: /requests
+            Method: POST
+
+  WeatherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/weather.handler
+
+      Events:
+
+        GetWeather:
+          Type: Api
+          Properties:
+            Path: /weather
+            Method: GET
+
+  MatchingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/matching.handler
+
+      Events:
+        GenerateMatching:
+          Type: Api
+          Properties:
+            Path: /matching
+            Method: POST
+
+  TasksFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/tasks.handler
+
+      Events:
+
+        GetTasks:
+          Type: Api
+          Properties:
+            Path: /tasks
+            Method: GET
+
+        UpdateTask:
+          Type: Api
+          Properties:
+            Path: /tasks/{id}
+            Method: PATCH
+
+  DeliveryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/delivery.handler
+
+      Events:
+
+        GenerateDeliveryCode:
+          Type: Api
+          Properties:
+            Path: /tasks/{id}/code
+            Method: POST
+
+        VerifyDelivery:
+          Type: Api
+          Properties:
+            Path: /tasks/{id}/verify
+            Method: POST
+
+  RepairFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/repair.handler
+
+      Environment:
+        Variables:
+          RECOVERY_TOKEN: ""
+
+      Events:
+        RecoverExpiredTasks:
+          Type: Api
+          Properties:
+            Path: /repair
+            Method: POST
+
+  AuthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/auth.handler
+
+      Events:
+
+        Register:
+          Type: Api
+          Properties:
+            Path: /auth/register
+            Method: POST
+
+        Login:
+          Type: Api
+          Properties:
+            Path: /auth/login
+            Method: POST
+
+        CurrentUser:
+          Type: Api
+          Properties:
+            Path: /auth/me
+            Method: GET
+
+        Logout:
+          Type: Api
+          Properties:
+            Path: /auth/logout
+            Method: POST
+
+  ImpactFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/impact.handler
+
+      Events:
+        GetImpact:
+          Type: Api
+          Properties:
+            Path: /impact
+            Method: GET
